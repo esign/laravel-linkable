@@ -22,10 +22,12 @@ class DynamicLink extends Component
 
     public function render()
     {
+        // Static trait properties may only be accessed on a class using the trait (deprecated since PHP 8.6)
         return match ($this->model->dynamicLinkType()) {
-            HasDynamicLink::$linkTypeInternal => view('linkable::components.dynamic-link-internal'),
-            HasDynamicLink::$linkTypeExternal => view('linkable::components.dynamic-link-external'),
-            default => null,
+            $this->model::$linkTypeInternal => view('linkable::components.dynamic-link-internal'),
+            $this->model::$linkTypeExternal => view('linkable::components.dynamic-link-external'),
+            // An empty string renders nothing; returning null makes Laravel look up a view named null
+            default => '',
         };
     }
 }

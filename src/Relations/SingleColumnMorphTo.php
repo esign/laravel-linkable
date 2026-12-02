@@ -16,7 +16,7 @@ class SingleColumnMorphTo extends MorphTo
 
     public static function getSingleColumnMorphingTypeAndKey(Model $model, string $foreignKey): array
     {
-        return explode(':', $model->{$foreignKey});
+        return explode(':', (string) $model->{$foreignKey});
     }
 
     public static function getSingleColumnMorphingType(Model $model, string $foreignKey): ?string

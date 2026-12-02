@@ -19,7 +19,7 @@ final class DynamicLinkTest extends TestCase
     public function it_can_render_the_view_for_an_external_link(): void
     {
         $menuItem = MenuItem::create([
-            'dynamic_link_type' => HasDynamicLink::$linkTypeExternal,
+            'dynamic_link_type' => MenuItem::$linkTypeExternal,
             'dynamic_link_linkable_model' => null,
             'dynamic_link_url' => 'https://www.esign.eu',
         ]);
@@ -40,7 +40,7 @@ final class DynamicLinkTest extends TestCase
     {
         $post = Post::create(['title' => 'Hello World']);
         $menuItem = MenuItem::create([
-            'dynamic_link_type' => HasDynamicLink::$linkTypeInternal,
+            'dynamic_link_type' => MenuItem::$linkTypeInternal,
             'dynamic_link_linkable_model' => "post:{$post->id}",
             'dynamic_link_url' => null,
         ]);
@@ -70,7 +70,7 @@ final class DynamicLinkTest extends TestCase
             ['model' => $menuItem]
         );
 
-        $component->assertSee(null);
+        $this->assertSame('', trim((string) $component));
     }
 
     #[Test]
