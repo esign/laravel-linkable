@@ -2,6 +2,7 @@
 
 namespace Esign\Linkable\Tests;
 
+use ErrorException;
 use Esign\Linkable\LinkableServiceProvider;
 use Esign\Linkable\Tests\Support\Models\Post;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -16,8 +17,7 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
-        // Fail on any PHP deprecation instead of only logging it
-        $this->withoutDeprecationHandling();
+        $this->failOnDeprecationsInPackageCode();
 
         Relation::morphMap([
             'post' => Post::class,
@@ -53,6 +53,33 @@ abstract class TestCase extends BaseTestCase
         DB::statement("DROP VIEW IF EXISTS linkables");
 
         parent::tearDown();
+    }
+
+    /**
+     * Turn deprecations triggered by this package's own code (src/ and tests/) into exceptions.
+     * Deprecations from vendor code, e.g. Laravel 12 on PHP 8.6, are not ours to fix and are ignored.
+     */
+    protected function failOnDeprecationsInPackageCode(): void
+    {
+        $root = dirname(__DIR__);
+        $previousHandler = null;
+
+        $previousHandler = set_error_handler(function (int $level, string $message, string $file = '', int $line = 0) use ($root, &$previousHandler) {
+            $isDeprecation = in_array($level, [E_DEPRECATED, E_USER_DEPRECATED], true);
+            $isPackageCode = str_starts_with($file, $root . '/src/') || str_starts_with($file, $root . '/tests/');
+
+            if ($isDeprecation) {
+                if ($isPackageCode) {
+                    throw new ErrorException($message, 0, $level, $file, $line);
+                }
+
+                return true;
+            }
+
+            return $previousHandler ? $previousHandler($level, $message, $file, $line) : false;
+        });
+
+        $this->beforeApplicationDestroyed(fn () => restore_error_handler());
     }
 
     protected function getPackageProviders($app): array
