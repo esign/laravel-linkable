@@ -3,7 +3,6 @@
 namespace Esign\Linkable\Tests\Feature\Concerns;
 
 use PHPUnit\Framework\Attributes\Test;
-use Esign\Linkable\Concerns\HasDynamicLink;
 use Esign\Linkable\Tests\Support\Models\MenuItem;
 use Esign\Linkable\Tests\Support\Models\ModelWithRegularMorphToRelation;
 use Esign\Linkable\Tests\Support\Models\Post;
@@ -40,12 +39,12 @@ final class HasDynamicLinkTest extends TestCase
     {
         $post = Post::create(['title' => 'Hello World']);
         $menuItemA = MenuItem::create([
-            'dynamic_link_type' => HasDynamicLink::$linkTypeInternal,
+            'dynamic_link_type' => MenuItem::$linkTypeInternal,
             'dynamic_link_linkable_model' => "post:{$post->id}",
             'dynamic_link_url' => null,
         ]);
         $menuItemB = MenuItem::create([
-            'dynamic_link_type' => HasDynamicLink::$linkTypeInternal,
+            'dynamic_link_type' => MenuItem::$linkTypeInternal,
             'dynamic_link_linkable_model' => "post:non-existing-id",
             'dynamic_link_url' => null,
         ]);
@@ -58,12 +57,12 @@ final class HasDynamicLinkTest extends TestCase
     public function it_can_check_if_it_has_an_external_link(): void
     {
         $menuItemA = MenuItem::create([
-            'dynamic_link_type' => HasDynamicLink::$linkTypeExternal,
+            'dynamic_link_type' => MenuItem::$linkTypeExternal,
             'dynamic_link_linkable_model' => null,
             'dynamic_link_url' => 'http://localhost',
         ]);
         $menuItemB = MenuItem::create([
-            'dynamic_link_type' => HasDynamicLink::$linkTypeExternal,
+            'dynamic_link_type' => MenuItem::$linkTypeExternal,
             'dynamic_link_linkable_model' => null,
             'dynamic_link_url' => null,
         ]);
@@ -77,12 +76,12 @@ final class HasDynamicLinkTest extends TestCase
     {
         $post = Post::create(['title' => 'Hello World']);
         $menuItemA = MenuItem::create([
-            'dynamic_link_type' => HasDynamicLink::$linkTypeInternal,
+            'dynamic_link_type' => MenuItem::$linkTypeInternal,
             'dynamic_link_linkable_model' => "post:{$post->id}",
             'dynamic_link_url' => null,
         ]);
         $menuItemB = MenuItem::create([
-            'dynamic_link_type' => HasDynamicLink::$linkTypeInternal,
+            'dynamic_link_type' => MenuItem::$linkTypeInternal,
             'dynamic_link_linkable_model' => "post:non-existing-id",
             'dynamic_link_url' => null,
         ]);
@@ -108,12 +107,12 @@ final class HasDynamicLinkTest extends TestCase
     {
         $post = Post::create(['title' => 'Hello World']);
         $menuItemA = MenuItem::create([
-            'dynamic_link_type' => HasDynamicLink::$linkTypeExternal,
+            'dynamic_link_type' => MenuItem::$linkTypeExternal,
             'dynamic_link_linkable_model' => null,
             'dynamic_link_url' => 'http://localhost',
         ]);
         $menuItemB = MenuItem::create([
-            'dynamic_link_type' => HasDynamicLink::$linkTypeExternal,
+            'dynamic_link_type' => MenuItem::$linkTypeExternal,
             'dynamic_link_linkable_model' => null,
             'dynamic_link_url' => null,
         ]);
@@ -126,34 +125,34 @@ final class HasDynamicLinkTest extends TestCase
     public function it_can_check_if_a_link_is_of_type(): void
     {
         $menuItem = MenuItem::create([
-            'dynamic_link_type' => HasDynamicLink::$linkTypeExternal,
+            'dynamic_link_type' => MenuItem::$linkTypeExternal,
             'dynamic_link_linkable_model' => null,
             'dynamic_link_url' => 'http://localhost',
         ]);
 
-        $this->assertTrue($menuItem->dynamicLinkIsOfType(HasDynamicLink::$linkTypeExternal));
-        $this->assertTrue($menuItem->dynamicLinkIsOfType([HasDynamicLink::$linkTypeExternal, HasDynamicLink::$linkTypeInternal]));
-        $this->assertFalse($menuItem->dynamicLinkIsOfType(HasDynamicLink::$linkTypeInternal));
-        $this->assertFalse($menuItem->dynamicLinkIsOfType([HasDynamicLink::$linkTypeInternal]));
+        $this->assertTrue($menuItem->dynamicLinkIsOfType(MenuItem::$linkTypeExternal));
+        $this->assertTrue($menuItem->dynamicLinkIsOfType([MenuItem::$linkTypeExternal, MenuItem::$linkTypeInternal]));
+        $this->assertFalse($menuItem->dynamicLinkIsOfType(MenuItem::$linkTypeInternal));
+        $this->assertFalse($menuItem->dynamicLinkIsOfType([MenuItem::$linkTypeInternal]));
     }
 
     #[Test]
     public function it_can_get_the_dynamic_link_type(): void
     {
         $menuItem = MenuItem::create([
-            'dynamic_link_type' => HasDynamicLink::$linkTypeExternal,
+            'dynamic_link_type' => MenuItem::$linkTypeExternal,
             'dynamic_link_linkable_model' => null,
             'dynamic_link_url' => 'http://localhost',
         ]);
 
-        $this->assertEquals(HasDynamicLink::$linkTypeExternal, $menuItem->dynamicLinkType());
+        $this->assertEquals(MenuItem::$linkTypeExternal, $menuItem->dynamicLinkType());
     }
 
     #[Test]
     public function it_can_get_the_dynamic_link_url(): void
     {
         $menuItem = MenuItem::create([
-            'dynamic_link_type' => HasDynamicLink::$linkTypeExternal,
+            'dynamic_link_type' => MenuItem::$linkTypeExternal,
             'dynamic_link_linkable_model' => null,
             'dynamic_link_url' => 'http://localhost',
         ]);
@@ -166,7 +165,7 @@ final class HasDynamicLinkTest extends TestCase
     {
         $post = Post::create(['title' => 'Hello World']);
         $menuItem = ModelWithRegularMorphToRelation::create([
-            'dynamic_link_type' => HasDynamicLink::$linkTypeInternal,
+            'dynamic_link_type' => MenuItem::$linkTypeInternal,
             'dynamic_link_linkable_type' => 'post',
             'dynamic_link_linkable_id' => $post->id,
             'dynamic_link_url' => null,

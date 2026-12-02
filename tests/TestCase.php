@@ -16,6 +16,9 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
+        // Fail on any PHP deprecation instead of only logging it
+        $this->withoutDeprecationHandling();
+
         Relation::morphMap([
             'post' => Post::class,
         ]);
