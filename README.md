@@ -98,23 +98,25 @@ This would create the following output:
 ### Rendering dynamic links
 This package ships with a view component that will help you render both internal and external links:
 ```php
-use Esign\Linkable\Concerns\HasDynamicLink;
 use App\Models\Post;
 use App\Models\MenuItem;
 
 $post = Post::create();
 $menuItemInternal = MenuItem::create([
-    'dynamic_link_type' => HasDynamicLink::$linkTypeInternal,
+    'dynamic_link_type' => MenuItem::$linkTypeInternal,
     'dynamic_link_url' => null,
     'dynamic_link_linkable_model' => "post:{$post->id}",
 ]);
 
 $menuItemExternal = MenuItem::create([
-    'dynamic_link_type' => HasDynamicLink::$linkTypeExternal,
+    'dynamic_link_type' => MenuItem::$linkTypeExternal,
     'dynamic_link_url' => 'https://www.esign.eu',
     'dynamic_link_linkable_model' => null,
 ]);
 ```
+> [!NOTE]
+> Read the link types through a model that uses the `HasDynamicLink` trait (`MenuItem::$linkTypeInternal`, or `$model::$linkTypeInternal`), not through the trait itself. Accessing a static trait property on the trait (`HasDynamicLink::$linkTypeInternal`) is deprecated since PHP 8.6.
+
 The view component will render an `<a>` tag, when a model of the type `external` is given, the `target="_blank"` and `rel="noopener"` attributes will be applied.
 ```blade
 <x-linkable-dynamic-link :model="$menuItemInternal">Esign</x-linkable-dynamic-link>
@@ -161,15 +163,15 @@ Here's how you can do that:
 ```php
 namespace App\View\Components;
 
-use App\Models\Concerns\HasDynamicLink;
 use Esign\Linkable\View\Components\DynamicLink as BaseDynamicLink;
+use Illuminate\Contracts\View\View;
 
 class DynamicLink extends BaseDynamicLink
 {
     public function render(): ?View
     {
         return match ($this->model->dynamicLinkType()) {
-            HasDynamicLink::$linkTypeAnchor => view('linkable.dynamic-link-anchor'),
+            $this->model::$linkTypeAnchor => view('linkable.dynamic-link-anchor'),
             default => parent::render(),
         };
     }

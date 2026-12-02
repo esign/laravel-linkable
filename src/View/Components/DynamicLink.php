@@ -26,8 +26,7 @@ class DynamicLink extends Component
         return match ($this->model->dynamicLinkType()) {
             $this->model::$linkTypeInternal => view('linkable::components.dynamic-link-internal'),
             $this->model::$linkTypeExternal => view('linkable::components.dynamic-link-external'),
-            // An empty string renders nothing; returning null makes Laravel look up a view named null
-            default => '',
+            default => null,
         };
     }
 }
