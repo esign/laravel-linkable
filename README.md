@@ -59,6 +59,9 @@ class Post extends Model implements LinkableUrlContract
 In case you set the `dynamic_link_type` as `external` the `dynamic_link_url` field will be used.
 The value of this field should be a valid URL, e.g. `https://www.example.com`.
 
+Only links with an `http`, `https`, `mailto` or `tel` scheme, and links without a scheme such as `/contact` or `#top`, are allowed.
+For any other link, e.g. `javascript:alert(1)`, `dynamicLink()` returns `null`. See [allowing other link schemes](#allowing-other-link-schemes) to change this.
+
 ### Storing linkables
 Instead of using a regular `MorphTo` relation, this package ships with a `SingleColumnMorphTo` relation.
 Some CMS, including our own, do not allow for morphable relations based on two columns, e.g. `dynamic_link_linkable_type` and `dynamic_link_linkable_id`.
@@ -128,6 +131,22 @@ The view component will render an `<a>` tag, when a model of the type `external`
 ```
 
 ### Extending this package
+#### Allowing other link schemes
+To allow other schemes for external links, overwrite the `dynamicLinkSchemes` method on your model, or in your own trait to apply it to multiple models:
+```php
+use Esign\Linkable\Concerns\HasDynamicLink;
+
+class MenuItem extends Model
+{
+    use HasDynamicLink;
+
+    protected function dynamicLinkSchemes(): array
+    {
+        return ['http', 'https', 'mailto', 'tel', 'sms', 'whatsapp'];
+    }
+}
+```
+
 #### Creating your own dynamic link types
 This Laravel package offers built-in support for [internal](#internal-links) and [external](#external-links) links by default.
 However, in certain scenarios, you might want to introduce custom link types, such as referencing an anchor tag.
@@ -149,7 +168,7 @@ trait HasDynamicLink
     public function dynamicLink(): ?string
     {
         return match ($this->dynamicLinkType()) {
-            static::$linkTypeAnchor => $this->dynamicLinkUrl(),
+            static::$linkTypeAnchor => $this->safeUrl($this->dynamicLinkUrl()),
             default => $this->baseDynamicLink(),
         };
     }

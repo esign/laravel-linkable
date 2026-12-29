@@ -36,6 +36,23 @@ final class DynamicLinkTest extends TestCase
     }
 
     #[Test]
+    public function it_can_render_an_external_link_without_a_href_when_the_scheme_is_not_allowed(): void
+    {
+        $menuItem = MenuItem::create([
+            'dynamic_link_type' => MenuItem::$linkTypeExternal,
+            'dynamic_link_linkable_model' => null,
+            'dynamic_link_url' => 'javascript:alert(1)',
+        ]);
+
+        $component = $this->blade(
+            '<x-linkable-dynamic-link :model="$menuItem">Esign</x-linkable-dynamic-link>',
+            ['menuItem' => $menuItem]
+        );
+
+        $component->assertSee('<a target="_blank" rel="noopener">Esign</a>', false);
+    }
+
+    #[Test]
     public function it_can_render_the_view_for_an_internal_link(): void
     {
         $post = Post::create(['title' => 'Hello World']);
