@@ -2,8 +2,10 @@
 
 namespace Esign\Linkable\Tests\Feature\Concerns;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Esign\Linkable\Tests\Support\Models\MenuItem;
+use Esign\Linkable\Tests\Support\Models\MenuItemWithCustomSchemes;
 use Esign\Linkable\Tests\Support\Models\ModelWithRegularMorphToRelation;
 use Esign\Linkable\Tests\Support\Models\Post;
 use Esign\Linkable\Tests\TestCase;
@@ -119,6 +121,80 @@ final class HasDynamicLinkTest extends TestCase
 
         $this->assertEquals("http://localhost", $menuItemA->dynamicLink());
         $this->assertNull($menuItemB->dynamicLink());
+    }
+
+    #[Test]
+    #[DataProvider('allowedUrls')]
+    public function it_can_get_an_external_url_with_an_allowed_scheme(string $url): void
+    {
+        $menuItem = new MenuItem([
+            'dynamic_link_type' => MenuItem::$linkTypeExternal,
+            'dynamic_link_url' => $url,
+        ]);
+
+        $this->assertSame($url, $menuItem->dynamicLink());
+        $this->assertTrue($menuItem->hasDynamicLink());
+    }
+
+    public static function allowedUrls(): array
+    {
+        return [
+            'https' => ['https://www.esign.eu'],
+            'uppercase scheme' => ['HTTPS://www.esign.eu'],
+            'surrounding whitespace' => [' https://www.esign.eu '],
+            'spaces and accents in the path' => ['https://www.esign.eu/één pagina?a[]=1'],
+            'mailto' => ['mailto:info@esign.eu'],
+            'tel with spaces' => ['tel:+32 9 123 45 67'],
+            'relative path' => ['/contact'],
+            'anchor' => ['#top'],
+            'query string with a colon' => ['?time=10:00'],
+            'domain without a scheme' => ['www.esign.eu'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('disallowedUrls')]
+    public function it_can_get_null_for_an_external_url_with_a_disallowed_scheme(string $url): void
+    {
+        $menuItem = new MenuItem([
+            'dynamic_link_type' => MenuItem::$linkTypeExternal,
+            'dynamic_link_url' => $url,
+        ]);
+
+        $this->assertNull($menuItem->dynamicLink());
+        $this->assertFalse($menuItem->hasDynamicLink());
+    }
+
+    public static function disallowedUrls(): array
+    {
+        return [
+            'javascript' => ['javascript:alert(1)'],
+            'mixed case' => ['JaVaScRiPt:alert(1)'],
+            'leading whitespace' => [' javascript:alert(1)'],
+            'leading control character' => ["\x01javascript:alert(1)"],
+            'line break in the scheme' => ["java\nscript:alert(1)"],
+            'tab in the scheme' => ["java\tscript:alert(1)"],
+            'data' => ['data:text/html,<script>alert(1)</script>'],
+            'vbscript' => ['vbscript:msgbox(1)'],
+            'scheme that is not allowed by default' => ['sms:+3291234567'],
+            'url without a host' => ['https://'],
+        ];
+    }
+
+    #[Test]
+    public function it_can_extend_the_allowed_schemes(): void
+    {
+        $sms = new MenuItemWithCustomSchemes([
+            'dynamic_link_type' => MenuItemWithCustomSchemes::$linkTypeExternal,
+            'dynamic_link_url' => 'sms:+3291234567',
+        ]);
+        $javascript = new MenuItemWithCustomSchemes([
+            'dynamic_link_type' => MenuItemWithCustomSchemes::$linkTypeExternal,
+            'dynamic_link_url' => 'javascript:alert(1)',
+        ]);
+
+        $this->assertSame('sms:+3291234567', $sms->dynamicLink());
+        $this->assertNull($javascript->dynamicLink());
     }
 
     #[Test]
